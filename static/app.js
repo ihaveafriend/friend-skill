@@ -31,6 +31,11 @@ const I18N = {
     commentDailyLimit: '今日评论已达上限（20 条）', duplicateComment: '请勿重复发送相同评论',
     deleteBtn: '删除', banBtn: '拉黑', confirmDelete: '确定删除这条评论吗？',
     confirmBan: '确定拉黑该用户并删除其所有评论吗？', deletedOk: '评论已删除', bannedOk: '已拉黑该用户并清理评论',
+    mUpdated: '更新', mReplied: '回应', mArchived: '已归档', mNoReply: '暂无回应', mNoIssues: '暂无Issue',
+    mJustNow: '刚刚', mHoursAgo: (n) => n + '小时前', mDaysAgo: (n) => n + '天前', mMonthsAgo: (n) => n + '个月前', mYearsAgo: (n) => n + '年前',
+    mScore: '维护健康分', mLastPush: '最近推送', mCommits90: '近90天提交', mCommitsUnit: (n) => n + ' 次',
+    mMedResp: 'Issue 首次响应中位', mRespRate: 'Issue 响应率', mHours: (n) => n + '小时', mDays: (n) => n + '天',
+    mRuleNote: '硬门槛规则：不响应 Issue 或久不更新的项目，永远不可能评为「夯」。',
   },
   en: {
     slogan: 'What is worth using', submitNew: 'Recommend', tabDiscover: 'Discover', tabCommunity: 'Community picks',
@@ -61,6 +66,11 @@ const I18N = {
     commentDailyLimit: 'Daily comment limit reached (20)', duplicateComment: 'Duplicate comment ignored',
     deleteBtn: 'Delete', banBtn: 'Ban', confirmDelete: 'Delete this comment?',
     confirmBan: 'Ban this user and delete all their comments?', deletedOk: 'Comment deleted', bannedOk: 'User banned',
+    mUpdated: 'Updated', mReplied: 'Replied', mArchived: 'Archived', mNoReply: 'No reply', mNoIssues: 'No issues',
+    mJustNow: 'just now', mHoursAgo: (n) => n + 'h ago', mDaysAgo: (n) => n + 'd ago', mMonthsAgo: (n) => n + 'mo ago', mYearsAgo: (n) => n + 'y ago',
+    mScore: 'Maintenance', mLastPush: 'Last push', mCommits90: '90d commits', mCommitsUnit: (n) => String(n),
+    mMedResp: 'Median issue reply', mRespRate: 'Issue reply rate', mHours: (n) => n + 'h', mDays: (n) => n + 'd',
+    mRuleNote: 'Hard rule: Projects that stop updating or ignore issues can never be rated S-tier (夯).',
   },
   ja: {
     slogan: '使う価値のあるもの', submitNew: 'おすすめ投稿', tabDiscover: '見つける', tabCommunity: 'コミュニティ推薦',
@@ -91,6 +101,11 @@ const I18N = {
     commentDailyLimit: '本日のコメント上限（20件）に達しました', duplicateComment: '同じコメントは連続投稿できません',
     deleteBtn: '削除', banBtn: 'BAN', confirmDelete: 'このコメントを削除しますか？',
     confirmBan: 'このユーザーをBANし、全コメントを削除しますか？', deletedOk: 'コメントを削除しました', bannedOk: 'ユーザーをBANしました',
+    mUpdated: '更新', mReplied: '返信', mArchived: 'アーカイブ', mNoReply: '返信なし', mNoIssues: 'Issueなし',
+    mJustNow: 'たった今', mHoursAgo: (n) => n + '時間前', mDaysAgo: (n) => n + '日前', mMonthsAgo: (n) => n + 'ヶ月前', mYearsAgo: (n) => n + '年前',
+    mScore: '保守スコア', mLastPush: '最終プッシュ', mCommits90: '直近90日コミット', mCommitsUnit: (n) => n + ' 回',
+    mMedResp: 'Issue初回返信中央値', mRespRate: 'Issue返信率', mHours: (n) => n + '時間', mDays: (n) => n + '日',
+    mRuleNote: '必須ルール：長期間更新がない、またはIssueに応答しないプロジェクトは絶対に「神」にはなりません。',
   },
   ko: {
     slogan: '쓸 만한 것만', submitNew: '추천하기', tabDiscover: '둘러보기', tabCommunity: '커뮤니티 추천',
@@ -121,6 +136,11 @@ const I18N = {
     commentDailyLimit: '오늘 댓글 한도(20개)에 도달했습니다', duplicateComment: '같은 댓글을 연속으로 보낼 수 없습니다',
     deleteBtn: '삭제', banBtn: '차단', confirmDelete: '이 댓글을 삭제할까요?',
     confirmBan: '이 사용자를 차단하고 모든 댓글을 삭제할까요?', deletedOk: '댓글을 삭제했습니다', bannedOk: '사용자를 차단했습니다',
+    mUpdated: '업데이트', mReplied: '응답', mArchived: '보관됨', mNoReply: '응답 없음', mNoIssues: 'Issue 없음',
+    mJustNow: '방금', mHoursAgo: (n) => n + '시간 전', mDaysAgo: (n) => n + '일 전', mMonthsAgo: (n) => n + '개월 전', mYearsAgo: (n) => n + '년 전',
+    mScore: '유지보수 점수', mLastPush: '최근 푸시', mCommits90: '최근 90일 커밋', mCommitsUnit: (n) => n + '회',
+    mMedResp: 'Issue 첫 응답 중앙값', mRespRate: 'Issue 응답률', mHours: (n) => n + '시간', mDays: (n) => n + '일',
+    mRuleNote: '필수 규칙: 오랫동안 업데이트되지 않거나 Issue에 응답하지 않는 프로젝트는 절대 최고 등급이 될 수 없습니다.',
   },
 };
 
@@ -259,16 +279,81 @@ function tagChips(tags, max = 8) {
   return `<div class="ctags">` + (tags || []).slice(0, max).map((tg) => `<button class="tag" data-tag="${esc(tg)}">${esc(tg)}</button>`).join('') + `</div>`;
 }
 
+function daysSinceIso(iso) {
+  if (!iso) return null;
+  const ms = Date.now() - Date.parse(iso);
+  if (!Number.isFinite(ms)) return null;
+  return Math.max(0, ms / 86400000);
+}
+function fmtRelAgo(iso) {
+  const t = T();
+  const d = daysSinceIso(iso);
+  if (d === null) return '-';
+  const hrs = d * 24;
+  if (hrs < 1) return t.mJustNow;
+  if (hrs < 24) return t.mHoursAgo(Math.max(1, Math.round(hrs)));
+  if (d < 30) return t.mDaysAgo(Math.max(1, Math.floor(d)));
+  if (d < 365) return t.mMonthsAgo(Math.max(1, Math.floor(d / 30)));
+  return t.mYearsAgo(Math.max(1, Math.floor(d / 365)));
+}
+function fmtRespDuration(hrs) {
+  const t = T();
+  if (hrs === null || hrs === undefined || !Number.isFinite(Number(hrs))) return '-';
+  const h = Number(hrs);
+  if (h < 1) return '<1h';
+  if (h < 48) return t.mHours(h < 10 ? Number(h.toFixed(1)) : Math.round(h));
+  return t.mDays(Number((h / 24).toFixed(1)));
+}
+function updatePill(it) {
+  const t = T();
+  if (it.is_archived) return '<span class="mpill m-red">🔴 ' + esc(t.mArchived) + '</span>';
+  const iso = it.pushed_at || (it.updated ? it.updated + 'T00:00:00Z' : null);
+  const d = iso ? daysSinceIso(iso) : (it.days_since_push != null ? Number(it.days_since_push) : null);
+  if (d === null) return '';
+  let cls = 'm-green', dot = '🟢';
+  if (d > 90) { cls = 'm-red'; dot = '🔴'; }
+  else if (d > 30) { cls = 'm-amber'; dot = '🟡'; }
+  return '<span class="mpill ' + cls + '">' + dot + ' ' + esc(t.mUpdated) + ' ' + esc(fmtRelAgo(iso)) + '</span>';
+}
+function replyPill(it) {
+  const t = T();
+  if (it.issues_total === 0) return '<span class="mpill m-gray">⚪ ' + esc(t.mNoIssues) + '</span>';
+  if (it.issues_total == null) return '';
+  if (!it.last_issue_response_at) return '<span class="mpill m-red">🔴 ' + esc(t.mNoReply) + '</span>';
+  const d = daysSinceIso(it.last_issue_response_at);
+  let cls = 'm-green', dot = '🟢';
+  if (d === null || d > 30) { cls = 'm-red'; dot = '🔴'; }
+  else if (d > 7) { cls = 'm-amber'; dot = '🟡'; }
+  return '<span class="mpill ' + cls + '">' + dot + ' ' + esc(t.mReplied) + ' ' + esc(fmtRelAgo(it.last_issue_response_at)) + '</span>';
+}
+function maintDetailHTML(d) {
+  const t = T();
+  const pushDate = (d.pushed_at || d.updated || '-').slice(0, 10);
+  const c90 = d.commits_90d != null ? t.mCommitsUnit(fmtNum(d.commits_90d)) : '-';
+  const med = d.issues_total === 0 ? t.mNoIssues : fmtRespDuration(d.issue_response_median_hours);
+  const rate = d.issues_total === 0 ? t.mNoIssues : (d.issue_response_rate != null ? Math.round(d.issue_response_rate * 100) + '% (' + fmtNum(d.issues_total) + ')' : '0% (' + fmtNum(d.issues_total || 0) + ')');
+  const sc = d.maintenance_score != null ? d.maintenance_score + '/100' : '-';
+  return '<div class="maint-box">' +
+    '<div class="maint-head"><div class="maint-pills">' + updatePill(d) + replyPill(d) + '</div><span class="maint-score">' + esc(t.mScore) + ' ' + esc(sc) + '</span></div>' +
+    '<div class="maint-grid">' +
+      '<div class="maint-cell"><span>' + esc(t.mLastPush) + '</span><b>' + esc(pushDate) + '</b></div>' +
+      '<div class="maint-cell"><span>' + esc(t.mCommits90) + '</span><b>' + esc(c90) + '</b></div>' +
+      '<div class="maint-cell"><span>' + esc(t.mMedResp) + '</span><b>' + esc(med) + '</b></div>' +
+      '<div class="maint-cell"><span>' + esc(t.mRespRate) + '</span><b>' + esc(rate) + '</b></div>' +
+    '</div>' +
+    '<div class="maint-rule">' + esc(t.mRuleNote) + '</div>' +
+  '</div>';
+}
 function cardBody(it) {
   const t = T();
-  return `<div class="desc">${esc(it.description)}</div>
-    <div class="stats"><span class="st">⭐ <b>${fmtNum(it.stars)}</b></span><span class="st">${esc(t.recPosts)} <b>${fmtNum(it.rec_posts)}</b></span>
-      ${it.valuable_comments ? `<span class="st">${esc(t.valuable)} <b>${it.valuable_comments}</b></span>` : ''}
-      <span class="st">${esc(t.created)} <b>${esc(it.created || '-')}</b></span><span class="st">${esc(t.updated)} <b>${esc(it.updated || '-')}</b></span></div>
-    ${tagChips(it.tags)}
-    ${voteBar(it)}
-    <div class="cardfoot"><a href="${esc(it.github_url)}" target="_blank" rel="noopener">${esc(t.github)}</a>
-      <div class="acts"><button class="linkbtn" data-open="${it.id}">💬 ${esc(t.comments)}${it.site_comments ? ' ' + it.site_comments : ''}</button><button class="linkbtn" data-open="${it.id}">${esc(t.detail)} ›</button></div></div>`;
+  return '<div class="desc">' + esc(it.description) + '</div>' +
+    '<div class="stats"><span class="st">⭐ <b>' + fmtNum(it.stars) + '</b></span><span class="st">' + esc(t.recPosts) + ' <b>' + fmtNum(it.rec_posts) + '</b></span>' +
+      (it.valuable_comments ? '<span class="st">' + esc(t.valuable) + ' <b>' + it.valuable_comments + '</b></span>' : '') +
+      '<span class="st">' + esc(t.created) + ' <b>' + esc(it.created || '-') + '</b></span>' + updatePill(it) + replyPill(it) + '</div>' +
+    tagChips(it.tags) +
+    voteBar(it) +
+    '<div class="cardfoot"><a href="' + esc(it.github_url) + '" target="_blank" rel="noopener">' + esc(t.github) + '</a>' +
+      '<div class="acts"><button class="linkbtn" data-open="' + it.id + '">💬 ' + esc(t.comments) + (it.site_comments ? ' ' + it.site_comments : '') + '</button><button class="linkbtn" data-open="' + it.id + '">' + esc(t.detail) + ' ›</button></div></div>';
 }
 function cardFull(it, i) {
   return `<div class="chead"><div class="rank">${i}</div><div class="cmain">
@@ -395,6 +480,7 @@ function renderDetail(d) {
       <a class="ghbtn" href="${esc(d.github_url)}" target="_blank" rel="noopener">${esc(t.github)}</a>
       <div class="kv"><div><span>${esc(t.stars)}</span><b>⭐ ${fmtNum(d.stars)}</b></div><div><span>${esc(t.recPosts)}</span><b>${fmtNum(d.rec_posts)}</b></div>
         <div><span>${esc(t.created)}</span><b>${esc(d.created || '-')}</b></div><div><span>${esc(t.updated)}</span><b>${esc(d.updated || '-')}</b></div></div>
+      ${maintDetailHTML(d)}
       ${tagChips(d.tags, 20)}`;
   } else {
     h += `<div class="d-title">${esc(d.title)} ${badge(d.tier)}</div>

@@ -323,6 +323,18 @@ class Store:
                 "created": r["repo_created_date_sgt"] or (r["repo_created_at_utc"] or "")[:10],
                 "updated": r["repo_pushed_date_sgt"] or (r["repo_pushed_at_utc"] or "")[:10],
                 "rec_posts": r["recommendation_post_count"] or 0, "valuable_comments": r["valuable_comment_count"] or 0,
+                "pushed_at": r.get("pushed_at") or r.get("repo_pushed_at_utc"),
+                "is_archived": int(r.get("is_archived") or 0),
+                "commits_90d": r.get("commits_90d"),
+                "days_since_push": r.get("days_since_push"),
+                "issues_total": r.get("issues_total"),
+                "issues_open": r.get("issues_open"),
+                "issues_closed": r.get("issues_closed"),
+                "issue_response_median_hours": r.get("issue_response_median_hours"),
+                "issue_response_rate": r.get("issue_response_rate"),
+                "last_issue_response_at": r.get("last_issue_response_at"),
+                "maintenance_score": r.get("maintenance_score"),
+                "hang_veto_reason": r.get("hang_veto_reason") or "",
             }
             t = tax.get(pid)
             if t:
@@ -450,20 +462,33 @@ def comment_counts(con: sqlite3.Connection) -> dict[str, int]:
         "SELECT project_key, COUNT(*) n FROM site_comments WHERE status='visible' GROUP BY project_key")}
 
 
-def current_tier(base: str, votes: dict[str, int]) -> tuple[str, str]:
+def apply_hang_veto_cap(tier: str, veto_reason: str) -> str:
+    """硬门槛铁律：已归档、久不更新、不响应 Issue 的项目永远不可能评为「夯」。"""
+    if not veto_reason:
+        return tier
+    cap = "顶级"
+    if veto_reason == "archived":
+        cap = "NPC"
+    elif veto_reason == "stale_90d":
+        cap = "人上人"
+    if TIER_RANK.get(tier, 99) < TIER_RANK[cap]:
+        return cap
+    return tier
+
+
+def current_tier(base: str, votes: dict[str, int], veto_reason: str = "") -> tuple[str, str]:
     """社区票决定当前档位：票数最多的档；平票时取其中与初评一致的，否则取更高的一档。没有票时用初评。"""
     if not votes or sum(votes.values()) < COMMUNITY_MIN_VOTES:
-        return base, "initial"
+        return apply_hang_veto_cap(base, veto_reason), "initial"
     top = max(votes.values())
     tied = [t for t in TIERS if votes.get(t, 0) == top]
-    if base in tied:
-        return base, "community"
-    return tied[0], "community"
+    chosen = base if base in tied else tied[0]
+    return apply_hang_veto_cap(chosen, veto_reason), "community"
 
 
 def decorate(p: dict, votes_all, mine, ccounts) -> dict:
     votes = {t: votes_all.get(p["key"], {}).get(t, 0) for t in TIERS}
-    tier, src = current_tier(p["base_tier"], votes_all.get(p["key"], {}))
+    tier, src = current_tier(p["base_tier"], votes_all.get(p["key"], {}), p.get("hang_veto_reason", ""))
     collapsed = tier in BOTTOM
     return {
         "id": p["id"], "key": p["key"], "repo": p["repo"], "name": p["name"], "owner": p["owner"],
@@ -471,6 +496,15 @@ def decorate(p: dict, votes_all, mine, ccounts) -> dict:
         "created": p["created"], "updated": p["updated"], "rec_posts": p["rec_posts"],
         "valuable_comments": p["valuable_comments"], "category": p["category"], "tags": p["tags"],
         "tags_platform": p["tags_platform"], "tags_form": p["tags_form"], "tags_scene": p["tags_scene"],
+        "pushed_at": p.get("pushed_at"), "is_archived": p.get("is_archived", 0),
+        "commits_90d": p.get("commits_90d"), "days_since_push": p.get("days_since_push"),
+        "issues_total": p.get("issues_total"), "issues_open": p.get("issues_open"),
+        "issues_closed": p.get("issues_closed"),
+        "issue_response_median_hours": p.get("issue_response_median_hours"),
+        "issue_response_rate": p.get("issue_response_rate"),
+        "last_issue_response_at": p.get("last_issue_response_at"),
+        "maintenance_score": p.get("maintenance_score"),
+        "hang_veto_reason": p.get("hang_veto_reason", ""),
         "base_tier": p["base_tier"], "tier": tier, "tier_source": src, "rating_reason": p.get("rating_reason", ""),
         "votes": votes, "vote_total": sum(votes.values()), "my_vote": mine.get(p["key"]),
         "collapsed": collapsed, "site_comments": ccounts.get(p["key"], 0),

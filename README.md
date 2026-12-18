@@ -73,3 +73,18 @@ OAuth 回调地址：
 4. `sudo cp deploy/skill-hunter.service /etc/systemd/system/ && sudo systemctl enable --now skill-hunter`
 5. `sudo cp deploy/nginx-skill.richlife.top.conf /etc/nginx/sites-available/`，启用后 `sudo nginx -t && sudo systemctl reload nginx`；HTTPS 可用 `sudo certbot --nginx -d <域名>`。
 6. 备份：`sqlite3 data/skill_hunter.db ".backup /path/backup.db"`。
+
+## Maintenance Facts & Hard Rating Rule
+
+Every GitHub project displays objective maintenance facts synced via GitHub GraphQL API (localized in 中文 / EN / 日本語 / 한국어):
+
+- **Update recency (pushed_at / is_archived)**:
+  - 🟢 Green: updated within 30 days
+  - 🟡 Amber: updated 31–90 days ago
+  - 🔴 Red: stale (>90 days) or archived
+- **Issue responsiveness (last_issue_response_at / issues_total)**:
+  - 🟢 Green: maintainer / non-author replied within 7 days
+  - 🟡 Amber: replied 8–30 days ago
+  - 🔴 Red: >30 days since last reply or no replies on open issues
+  - ⚪ Gray: no issues yet (neutral, no penalty)
+- **Strict Hard Veto Rule**: Archived repositories, stale repositories (>30d since last push or <3 commits in 90 days), and unresponsive repositories (>=3 issues with <50% recent response rate or >7d median first response) can **never** be rated 夯 (S-tier), enforced both at scoring time and on live community votes.
