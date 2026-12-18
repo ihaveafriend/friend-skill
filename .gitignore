@@ -1,0 +1,22 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# data
+*.db
+*.db-wal
+*.db-shm
+data/
+
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# logs & misc
+*.log
+screens/
+rebrand-backup/
+.DS_Store

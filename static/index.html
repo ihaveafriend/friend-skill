@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16202b">
+<title>Friend Skill · 什么值得用</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+<link rel="stylesheet" href="/static/style.css?v=20261219b">
+</head>
+<body>
+<header class="top">
+  <div class="wrap brandrow">
+    <a class="brand" href="/"><span class="logo">◎</span><span>Friend Skill</span><small data-i18n="slogan">什么值得用</small></a>
+    <div class="hdr-right">
+      <div class="langs" id="langs" role="tablist">
+        <button data-lang="zh" class="on">中文</button><button data-lang="en">EN</button><button data-lang="ja">日本語</button><button data-lang="ko">한국어</button>
+      </div>
+      <div class="authslot" id="authSlot">
+        <button class="auth-btn" id="openAuth" data-i18n="signIn">登录</button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap searchrow">
+    <div class="search"><span>🔍</span><input id="q" type="search" enterkeyhint="search" autocomplete="off"><button id="qclear" class="qclear" hidden>✕</button></div>
+    <button class="btn primary post-btn" id="openSubmit">＋ <span data-i18n="submitNew">推荐新 Skill</span></button>
+  </div>
+  <nav class="wrap tabs" id="tabs">
+    <button data-tab="discover" class="on" data-i18n="tabDiscover">发现</button>
+    <button data-tab="community" data-i18n="tabCommunity">社区新帖 / 用户推荐</button>
+  </nav>
+</header>
+
+<main class="wrap" id="discover">
+  <div class="cats" id="cats"></div>
+  <section class="tagbox">
+    <div class="taghead">
+      <span class="lbl" data-i18n="tagsLabel">标签</span>
+      <span class="selinfo" id="selinfo"></span>
+      <button class="linkbtn" id="clearTags" hidden data-i18n="clearTags">清除标签</button>
+      <button class="linkbtn" id="moreTags" data-i18n="moreTags">更多 ▾</button>
+    </div>
+    <div class="tags" id="tags"></div>
+  </section>
+  <div class="toolbar">
+    <span class="count" id="count"></span>
+    <label class="sort"><span data-i18n="sortLabel">排序</span>
+      <select id="sort">
+        <option value="heat" data-i18n="sortHeat">热度（推荐帖数）</option>
+        <option value="stars" data-i18n="sortStars">GitHub 星数</option>
+        <option value="updated" data-i18n="sortUpdated">最近更新</option>
+        <option value="rating" data-i18n="sortRating">评级</option>
+      </select>
+    </label>
+  </div>
+  <div class="bottombar" id="bottombar" hidden>
+    <span id="bottomInfo"></span>
+    <button class="linkbtn" id="toggleBottom"></button>
+  </div>
+  <div id="list" class="list"></div>
+  <div class="more"><button class="btn" id="loadMore" hidden data-i18n="loadMore">加载更多</button></div>
+</main>
+
+<main class="wrap" id="community" hidden>
+  <div class="toolbar"><span class="count" id="subCount"></span><button class="btn primary" id="openSubmit2">＋ <span data-i18n="submitNew">推荐新 Skill</span></button></div>
+  <div id="subList" class="list"></div>
+</main>
+
+<footer class="wrap foot" data-i18n="footer">评级来自初评 + 社区投票；X 评价摘录为收录到的真实原帖。</footer>
+<div class="wrap foot credit"><span data-i18n="creditLabel">出品人 X：</span><a href="https://x.com/Ihaveafriend0" target="_blank" rel="noopener noreferrer">@Ihaveafriend0</a><span data-i18n="creditSuffix"></span></div>
+
+<!-- 详情 -->
+<div class="overlay" id="detailOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheethead"><button class="iconbtn" id="detailBack">←</button><span class="sheettitle" id="detailTitle"></span><button class="iconbtn" id="detailClose">✕</button></div>
+    <div class="sheetbody" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- 推荐新 Skill -->
+<div class="overlay" id="submitOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheethead"><span class="sheettitle" data-i18n="submitTitle">＋ 推荐新 Skill / 发帖</span><button class="iconbtn" id="submitClose">✕</button></div>
+    <form class="sheetbody form" id="submitForm">
+      <div class="login-gate" id="submitLoginGate" hidden>
+        <p data-i18n="loginToSubmit">请先使用 Google 或 X 登录后再发布推荐</p>
+        <button type="button" class="btn primary" id="submitLoginBtn" data-i18n="signIn">登录</button>
+      </div>
+      <div id="submitFields" class="form">
+        <label><span data-i18n="fTitle">标题 / 项目名</span> *<input name="title" maxlength="120" required></label>
+        <label><span data-i18n="fUrl">GitHub 或项目链接</span><input name="repo_url" maxlength="300" placeholder="https://github.com/owner/repo" inputmode="url"></label>
+        <label><span data-i18n="fCat">大类</span><select name="category" id="subCat"></select></label>
+        <label><span data-i18n="fTags">标签（用逗号分隔）</span><input name="tags" maxlength="200" placeholder="Claude Code, YouTube"></label>
+        <div class="field"><span data-i18n="fTier">你给它的评级</span><div class="tierpick" id="subTier"></div></div>
+        <label><span data-i18n="fReview">推荐理由 / 使用体验</span><textarea name="review" rows="4" maxlength="3000"></textarea></label>
+        <label><span data-i18n="fNick">昵称（可不填）</span><input name="nickname" maxlength="40"></label>
+        <div class="formerr" id="submitErr"></div>
+        <button class="btn primary block" type="submit" data-i18n="submitBtn">发布</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 登录弹窗 -->
+<div class="overlay" id="authOverlay" hidden>
+  <div class="sheet auth-sheet" role="dialog" aria-modal="true">
+    <div class="sheethead"><span class="sheettitle" data-i18n="authModalTitle">登录 Friend Skill</span><button class="iconbtn" id="authClose">✕</button></div>
+    <div class="sheetbody auth-body">
+      <p class="auth-sub" data-i18n="authModalDesc">登录后可发表评论、推荐新 Skill，你的投票与评论会绑定账号。</p>
+      <a class="oauth-btn google" id="btnGoogleLogin" href="/api/auth/google/login">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.09A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.62H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.99-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.09c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+        <span data-i18n="loginGoogle">使用 Google 账号登录</span>
+        <em class="prov-badge" id="googleSoon" hidden data-i18n="notConfiguredShort">未配置</em>
+      </a>
+      <a class="oauth-btn x" id="btnXLogin" href="/api/auth/x/login">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <span data-i18n="loginX">使用 X 账号登录</span>
+        <em class="prov-badge" id="xSoon" hidden data-i18n="notConfiguredShort">未配置</em>
+      </a>
+      <p class="auth-note" id="authNotCfgNote" hidden data-i18n="authNotCfgNote">当前 OAuth 凭据尚未配置，配置完成后即可一键登录。</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/static/app.js?v=20261219b"></script>
+</body>
+</html>
