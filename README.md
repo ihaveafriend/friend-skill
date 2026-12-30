@@ -17,7 +17,7 @@ Friend Skill 是一个手机优先的 Agent Skill 发现与评级网站：收录
 
 ## 本地运行
 ```bash
-git clone https://github.com/chenbingo/friend-skill.git
+git clone https://github.com/ihaveafriend/friend-skill.git
 cd friend-skill
 cp .env.example .env      # 按需填写
 ./start.sh                # 首次自动创建 .venv 并安装 requirements.txt
